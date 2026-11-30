@@ -43,9 +43,10 @@ export async function listDocs(me: WorkMe, box: string, folder?: string): Promis
 
 // 보관함 안의 하위 폴더 목록 (최근 날짜가 위)
 export async function listFolders(me: WorkMe, box: string): Promise<{ folder: string; count: number }[]> {
-  const by: Record<string, number> = {};
-  for (const d of await listDocs(me, box)) { const f = d.folder || "날짜 없음"; by[f] = (by[f] ?? 0) + 1; }
-  return Object.entries(by).map(([folder, count]) => ({ folder, count })).sort((a, b) => b.folder.localeCompare(a.folder));
+  const by = new Map<string, number>();
+  for (const d of await listDocs(me, box)) { const f = d.folder || "날짜 없음"; by.set(f, (by.get(f) ?? 0) + 1); }
+  // 최근에 파일이 올라온 폴더가 위로 (listDocs가 최신순이라 처음 나온 순서 그대로)
+  return [...by].map(([folder, count]) => ({ folder, count }));
 }
 const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
@@ -59,14 +60,15 @@ export async function createDoc(me: WorkMe, v: { box: string; title: string; bod
   if (v.link_url?.trim() && !link) return { ok: false as const, error: "링크는 http:// 또는 https:// 로 시작해야 합니다." };
   const f = v.file && v.file.size > 0 ? v.file : null;
   if (f && f.size > MAX_FILE) return { ok: false as const, error: "파일은 4MB 이하만 올릴 수 있습니다." };
-  // 날짜별 보관함: 폴더는 날짜(YYYY-MM-DD), 안 주면 오늘. 제목을 비우면 파일 이름을 제목으로
-  const folder = v.box === DATED_BOX ? (/^\d{4}-\d{2}-\d{2}$/.test(v.folder ?? "") ? v.folder! : kstToday()) : null;
+  // 날짜별 보관함: 폴더 이름은 자유(예: "1130 1차", "2026-11-30"), 안 주면 오늘 날짜. 제목을 비우면 파일 이름을 제목으로
+  const fname = (v.folder ?? "").replace(/[\\/\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+  const folder = v.box === DATED_BOX ? (fname || kstToday()) : null;
   const row = { box: v.box, folder, title, body: (v.body ?? "").trim().slice(0, 4000) || null, link_url: link, file_name: f?.name.slice(0, 200) ?? null, file_size: f?.size ?? null, created_by: me.id, created_by_name: me.name };
   if (!workLive()) { mem.docs.push({ id: mem.seq++, ...row, created_at: new Date().toISOString() }); return { ok: true as const }; }
   let file_path: string | null = null;
   if (f) {
     const ext = (f.name.match(/\.[A-Za-z0-9]{1,8}$/)?.[0] ?? "").toLowerCase();
-    file_path = `${v.box}/${folder ? folder + "/" : ""}${Date.now()}-${crypto.randomUUID()}${ext}`;
+    file_path = `${v.box}/${folder ? kstToday() + "/" : ""}${Date.now()}-${crypto.randomUUID()}${ext}`;
     const up = await db().storage.from(BUCKET).upload(file_path, Buffer.from(await f.arrayBuffer()), { contentType: f.type || "application/octet-stream", upsert: false });
     if (up.error) return { ok: false as const, error: "파일 저장 실패: " + up.error.message };
   }

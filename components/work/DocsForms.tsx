@@ -34,7 +34,7 @@ export function DocUpload({ box, boxLabel, folder, dated }: { box: string; boxLa
         <input name="title" required={!dated} maxLength={120} placeholder={dated ? "제목 (비우면 파일 이름)" : "제목 (예: 11월 거래처 정산내역)"} className={input} />
         <input name="link_url" placeholder="링크 (선택 · 구글시트 등 https://…)" className={input} />
         <textarea name="body" rows={2} maxLength={4000} placeholder="설명 (선택)" className={`${input} md:col-span-2`} />
-        {dated && !folder && <label className="flex items-center gap-2 text-xs text-neutral-500 md:col-span-2">넣을 날짜 폴더 <input name="folder" type="date" defaultValue={new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)} className={`${input} max-w-[180px]`} /></label>}
+        {dated && !folder && <label className="flex items-center gap-2 text-xs text-neutral-500 md:col-span-2">넣을 폴더 이름 <input name="folder" maxLength={30} placeholder="예: 1130 1차 (비우면 오늘 날짜)" className={`${input} max-w-[240px]`} /></label>}
         <input name="file" type="file" className="text-xs md:col-span-2" />
       </div>
       <div className="mt-3 flex items-center gap-3">

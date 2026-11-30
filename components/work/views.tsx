@@ -406,13 +406,13 @@ export async function Docs({ q, me }: P) {
   const label = boxes.find((b) => b.key === cur)?.label ?? "서류";
   // 날짜별 보관함(정산 파일 서류): 폴더 → 날짜 폴더 → 파일
   const dated = cur === DATED_BOX;
-  const sub = dated && (/^\d{4}-\d{2}-\d{2}$/.test(q.d ?? "") || q.d === "날짜 없음") ? q.d! : "";
+  const sub = dated ? (q.d ?? "").trim().slice(0, 30) : "";
   if (dated && !sub) {
     const folders = await listFolders(me, cur);
     return (
       <>
         <Crumb label={label} />
-        <Note>날짜 폴더를 누르면 그날 정산 파일(정산·뷰카·본사)이 보입니다. 자동 정산이 끝나면 그날 폴더에 파일이 들어갑니다. 고객 이름·주소가 든 파일이라 대표와 주문·송장 메뉴 권한이 있는 직원만 봅니다.</Note>
+        <Note>폴더를 누르면 그 차수 정산 파일(정산·뷰카·본사·품목별)이 보입니다. 폴더 이름은 「1130 1차」처럼 날짜와 차수로 만듭니다. 고객 이름·주소가 든 파일이라 대표와 주문·송장 메뉴 권한이 있는 직원만 봅니다.</Note>
         <div className="mb-4"><DocUpload box={cur} boxLabel={label} dated /></div>
         {folders.length ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -426,7 +426,7 @@ export async function Docs({ q, me }: P) {
   return (
     <>
       <Crumb label={sub ? `${label} › ${sub}` : label} />
-      {sub && <p className="-mt-2 mb-3 text-xs"><a href={`/work/m/docs?box=${cur}`} className="text-brand-700 underline">← 날짜 폴더 목록</a></p>}
+      {sub && <p className="-mt-2 mb-3 text-xs"><a href={`/work/m/docs?box=${cur}`} className="text-brand-700 underline">← 폴더 목록</a></p>}
       <div className="mb-4"><DocUpload box={cur} boxLabel={sub ? `${sub} 폴더` : label} folder={sub && sub !== "날짜 없음" ? sub : undefined} dated={dated} /></div>
       <Table head={["제목", "첨부", "올린 사람", "올린 날", ""]} empty={!list.length}>
         {list.map((d) => (
