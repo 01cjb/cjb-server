@@ -21,12 +21,22 @@ export type UOrder = {
   zipcode?: string | null; addressOnly?: string | null; message?: string | null;
   total: number; status: string; statusText: string | null; orderedAt: string; items: { name: string; option?: string | null; qty: number }[];
   invoiceRequested?: boolean; tracking?: { carrier: string | null; no: string | null }[];
+  // 엑셀로 올린 주문(사방넷·뷰카)은 주문 시각이 없음. orderedAt 은 날짜를 맞추기 위한 값일 뿐이라 시각을 보여주면 안 됨
+  noTime?: boolean; orderDay?: string | null;
 };
+
+// 화면에 보여줄 주문 일시: 시각이 없는 주문은 날짜만 + 「시각 없음」. 뷰카는 뷰카에 찍힌 실제 주문일을 보여줌
+const kstDate = (iso: string) => (iso ? new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().slice(0, 10) : "");
+export function orderWhen(o: Pick<UOrder, "orderedAt" | "noTime" | "orderDay">): { day: string; noTime: boolean } | null {
+  if (!o.noTime) return null;
+  return { day: o.orderDay || kstDate(o.orderedAt) || "-", noTime: true };
+}
 
 type Row = {
   id: number; channel: string; external_order_id: string; order_place: string | null; ordered_at: string | null; status: string; status_code: string | null;
   buyer_name: string | null; receiver_name: string | null; receiver_phone: string | null; zipcode?: string | null; address?: string | null; shipping_message?: string | null; total_amount: string | number | null;
   items: { name: string; option?: string | null; qty: number; status_text?: string | null; carrier?: string | null; tracking_no?: string | null }[];
+  src?: string | null; order_day?: string | null;
 };
 
 const MOCK: Row[] = [
@@ -38,13 +48,21 @@ const MOCK: Row[] = [
 const g = globalThis as unknown as { __mockChannelRows?: Row[] };
 export const mockChannelRows = () => (g.__mockChannelRows ??= []);
 
+// Supabase 는 한 번에 1,000줄까지만 돌려줌 → 1,000줄씩 끝까지 나눠서 가져옴
+const PAGE = 1000, MAX_ROWS = 50000;
 async function channelRows(): Promise<Row[]> {
   if (!adminEnabled()) return [...mockChannelRows(), ...MOCK];
-  const { data, error } = await createServiceClient().from("channel_orders")
-    .select("id,channel,external_order_id,order_place,ordered_at,status,status_code,buyer_name,receiver_name,receiver_phone,zipcode,address,shipping_message,total_amount,items")
-    .order("ordered_at", { ascending: false }).limit(3000);
-  if (error) console.error("channel_orders:", error.message);
-  return (data as Row[]) ?? [];
+  const db = createServiceClient();
+  const out: Row[] = [];
+  for (let from = 0; from < MAX_ROWS; from += PAGE) {
+    const { data, error } = await db.from("channel_orders")
+      .select("id,channel,external_order_id,order_place,ordered_at,status,status_code,buyer_name,receiver_name,receiver_phone,zipcode,address,shipping_message,total_amount,items,src:raw->>source,order_day:raw->>order_day")
+      .order("ordered_at", { ascending: false }).order("id", { ascending: false }).range(from, from + PAGE - 1);
+    if (error) { console.error("channel_orders:", error.message); break; }
+    out.push(...((data as unknown as Row[]) ?? []));
+    if (!data || data.length < PAGE) break;
+  }
+  return out;
 }
 
 export async function unifiedOrders(): Promise<UOrder[]> {
@@ -66,6 +84,7 @@ export async function unifiedOrders(): Promise<UOrder[]> {
     total: Number(r.total_amount ?? 0), status: r.status, statusText: r.items?.find((i) => i.status_text)?.status_text ?? r.status_code, orderedAt: r.ordered_at ?? "",
     items: (r.items ?? []).map((i) => ({ name: i.name, option: i.option, qty: i.qty })),
     tracking: (r.items ?? []).filter((i) => i.tracking_no).map((i) => ({ carrier: i.carrier ?? null, no: i.tracking_no ?? null })),
+    noTime: /excel/.test(r.src ?? "") || r.channel === "sabangnet" || r.channel === "vuka", orderDay: r.channel === "vuka" ? r.order_day ?? null : null,
   }));
   return [...a, ...b].sort((x, y) => (y.orderedAt || "").localeCompare(x.orderedAt || ""));
 }

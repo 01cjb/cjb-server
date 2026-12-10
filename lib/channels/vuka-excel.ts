@@ -2,6 +2,7 @@ import "server-only";
 import ExcelJS from "exceljs";
 import { adminEnabled, createServiceClient } from "@/lib/auth";
 import { mockChannelRows } from "@/lib/channels/orders";
+import { shippedIds } from "@/lib/carriers/logen-excel";
 
 // 뷰카(b2b.vuka.co.kr) 주문 엑셀 올리기 — 뷰카는 API가 없어 엑셀로 받음
 // 「주문현황」·「배송(준비)중」 엑셀출력 파일을 그대로 올리면 됨. 한 주문의 여러 상품 줄은 주문번호로 묶음
@@ -83,7 +84,7 @@ export async function importVuka(buf: ArrayBuffer, fallbackDate: string): Promis
       paid: true, canceled: status === "cancelled", status, status_code: o.status.split(/\s|송장/)[0] || null,
       buyer_name: o.shop || o.name, receiver_name: o.name, receiver_phone: o.tel, zipcode: o.zip || null, address: o.addr, shipping_message: o.msg || null,
       total_amount: o.amount, items: o.items.map((it) => ({ name: it.name, qty: it.qty, price: it.price, ...(o.slip ? { carrier, tracking_no: o.slip, status_text: "배송중" } : {}) })),
-      raw: { source: "vuka-excel", shop: o.shop, order_day: orderDay }, synced_at: new Date().toISOString(),
+      raw: { source: "vuka-excel", shop: o.shop, order_day: orderDay, no_time: true }, synced_at: new Date().toISOString(),
     };
   });
 
@@ -95,7 +96,10 @@ export async function importVuka(buf: ArrayBuffer, fallbackDate: string): Promis
       if (i >= 0) mem[i] = row; else mem.push(row);
     }
   } else if (rows.length) {
-    const { error } = await createServiceClient().from("channel_orders").upsert(rows, { onConflict: "channel,external_order_id" });
+    // 이미 송장이 붙어 배송중·배송완료가 된 주문을, 송장 없는 엑셀로 다시 올려 출고대기로 되돌리지 않음
+    const done = await shippedIds("vuka", rows.filter((r) => r.status === "preparing").map((r) => r.external_order_id));
+    const save = rows.filter((r) => !done.has(r.external_order_id));
+    const { error } = save.length ? await createServiceClient().from("channel_orders").upsert(save, { onConflict: "channel,external_order_id" }) : { error: null };
     if (error) throw new Error("저장 실패: " + error.message);
   }
   const pending = rows.filter((r) => r.status === "preparing").length;
