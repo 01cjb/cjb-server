@@ -2,7 +2,7 @@ import Link from "next/link";
 import { dashboard, listAdminProducts, listCustomers } from "@/lib/admin/repo";
 import Pill from "@/components/admin/Pill";
 import { H1, Table } from "@/components/admin/Table";
-import { Low } from "@/components/work/views";
+import { Low, When } from "@/components/work/views";
 import { canSee, getWorkMe } from "@/lib/work/auth";
 import { MENUS, TEAMS } from "@/lib/work/menus";
 import { CHANNELS, STATUS_LABEL, channelColor, unifiedOrders } from "@/lib/channels/orders";
@@ -85,7 +85,7 @@ export default async function WorkHome({ searchParams }: { searchParams: Promise
             </div>
           </div>
           <Table head={["채널", "주문번호", "주문자", "금액", "상태", "일시"]} empty={!recent.length}>
-            {recent.map((o) => <tr key={o.key}><td className="whitespace-nowrap text-xs"><span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ${channelColor(o.channel)}`}>{CHANNELS[o.channel] ?? o.channel}</span>{o.place && o.place.includes("·") && <span className="ml-1.5 text-neutral-500">{o.place.split("·").slice(1).join("·").trim()}</span>}</td><td className="font-mono text-xs">{o.orderNo}</td><td>{o.buyer ?? o.receiver ?? "-"}</td><td className="tabular-nums">{o.total ? won(o.total) : <span className="text-neutral-300">-</span>}</td><td><Pill s={o.status} label={STATUS_LABEL[o.status] ?? o.status} /></td><td className="text-xs text-neutral-500">{dt(o.orderedAt)}</td></tr>)}
+            {recent.map((o) => <tr key={o.key}><td className="whitespace-nowrap text-xs"><span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ${channelColor(o.channel)}`}>{CHANNELS[o.channel] ?? o.channel}</span>{o.place && o.place.includes("·") && <span className="ml-1.5 text-neutral-500">{o.place.split("·").slice(1).join("·").trim()}</span>}</td><td className="font-mono text-xs">{o.orderNo}</td><td>{o.buyer ?? o.receiver ?? "-"}</td><td className="tabular-nums">{o.total ? won(o.total) : <span className="text-neutral-300">-</span>}</td><td><Pill s={o.status} label={STATUS_LABEL[o.status] ?? o.status} /></td><td className="text-xs text-neutral-500"><When o={o} /></td></tr>)}
           </Table>
           <div className="mt-2 text-right">
             <Link href={ch === "all" ? "/work/m/orders" : `/work/m/orders?c=${ch}`} className="inline-block rounded-lg px-3 py-1.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-300 hover:bg-brand-50">더보기 ({ch === "all" ? uo.length : pool.length}건 전체 보기) →</Link>

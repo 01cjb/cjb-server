@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type Target = { key: string; channel: string; orderNo: string; receiver: string | null; address: string | null; item: string; orderedAt: string };
+type Target = { key: string; channel: string; orderNo: string; receiver: string | null; address: string | null; item: string; orderedAt: string; noTimeDay?: string | null };
 type Row = { order_key: string; channel: string; order_no: string; receiver_name: string | null; item_summary: string | null; status: string; slip_no: string | null; result_msg: string | null; registered_at: string; env: string };
 
 const CH: Record<string, string> = { beautywell: "뷰티웰", cafe24: "카페24" };
@@ -97,7 +97,7 @@ export default function LogenPanel({ targets, rows, ready, missing, env, mock, d
                     <td className="px-2 py-2">{t.receiver ?? "-"}</td>
                     <td className="max-w-[260px] truncate px-2 py-2 text-xs text-neutral-600" title={t.address ?? ""}>{t.address || <span className="text-rose-600">주소 없음</span>}</td>
                     <td className="max-w-[220px] truncate px-2 py-2 text-xs" title={t.item}>{t.item}</td>
-                    <td className="px-2 py-2 text-xs text-neutral-500">{t.orderedAt ? when(t.orderedAt) : "-"}</td>
+                    <td className="px-2 py-2 text-xs text-neutral-500">{t.noTimeDay ? `${t.noTimeDay} (시각 없음)` : t.orderedAt ? when(t.orderedAt) : "-"}</td>
                   </tr>
                 ))}
               </tbody>

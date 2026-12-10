@@ -27,6 +27,16 @@ const cellText = (v: ExcelJS.CellValue): string => {
   return String(v);
 };
 
+// 주문번호들 중 이미 배송중·배송완료인 것 (다시 올릴 때 상태를 되돌리지 않기 위함)
+export async function shippedIds(channel: string, ids: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await createServiceClient().from("channel_orders").select("external_order_id").eq("channel", channel).in("status", ["shipped", "delivered"]).in("external_order_id", ids.slice(i, i + 200));
+    for (const r of (data ?? []) as { external_order_id: string }[]) out.add(r.external_order_id);
+  }
+  return out;
+}
+
 // ---------- 1) 사방넷 엑셀 올리기 ----------
 export type ImportResult = { total: number; saved: number; skipped: number; date: string; errors: string[]; priced?: number; amount?: number };
 
@@ -78,6 +88,7 @@ export async function importSabangnetLogen(buf: ArrayBuffer, date: string, settl
     return m;
   };
   let priced = 0, amount = 0;
+  // 사방넷 엑셀에는 주문 시각이 없음. 날짜를 맞추려고 넣는 값이며(raw.no_time), 화면에는 「시각 없음」으로 보여줌
   const orderedAt = new Date(`${date}T12:00:00+09:00`).toISOString();
   const rows: Record<string, unknown>[] = [];
   const errors: string[] = [];
@@ -101,13 +112,14 @@ export async function importSabangnetLogen(buf: ArrayBuffer, date: string, settl
       status: "preparing", status_code: "출고대기", receiver_name: name, buyer_name: name, receiver_phone: get(r, need.tel),
       zipcode: zipRaw(get(r, need.zip)), address: get(r, need.addr), shipping_message: get(r, need.msg) || null,
       total_amount: amt, items: [{ name: item, qty, ...(st ? { price: amt } : {}) }],
-      raw: { file_row: i, source: "sabangnet-logen-excel", ...(st ? { settle: { mall: st.mall, mall_id: st.mallId, price: st.price, settle: st.settle, settle_total: st.settleTotal, ship: st.ship } } : {}) }, synced_at: new Date().toISOString(),
+      raw: { file_row: i, source: "sabangnet-logen-excel", no_time: true, ...(st ? { settle: { mall: st.mall, mall_id: st.mallId, price: st.price, settle: st.settle, settle_total: st.settleTotal, ship: st.ship } } : {}) }, synced_at: new Date().toISOString(),
     });
   });
 
   // 같은 파일 안 중복 주문번호 정리
   const uniq = [...new Map(rows.map((r) => [r.external_order_id as string, r])).values()];
   const skipped = bad + rows.length - uniq.length;
+  let kept = 0;
   if (!adminEnabled()) {
     const mem = mockChannelRows();
     for (const r of uniq) {
@@ -116,11 +128,16 @@ export async function importSabangnetLogen(buf: ArrayBuffer, date: string, settl
       if (i >= 0) mem[i] = row; else mem.push(row);
     }
   } else {
-    for (let i = 0; i < uniq.length; i += 500) {
-      const { error } = await createServiceClient().from("channel_orders").upsert(uniq.slice(i, i + 500), { onConflict: "channel,external_order_id" });
+    // 이미 송장이 붙어 배송중·배송완료가 된 주문은 다시 올려도 출고대기로 되돌리지 않음
+    const done = await shippedIds("sabangnet", uniq.map((r) => r.external_order_id as string));
+    const save = uniq.filter((r) => !done.has(r.external_order_id as string));
+    kept = uniq.length - save.length;
+    for (let i = 0; i < save.length; i += 500) {
+      const { error } = await createServiceClient().from("channel_orders").upsert(save.slice(i, i + 500), { onConflict: "channel,external_order_id" });
       if (error) throw new Error("저장 실패: " + error.message);
     }
   }
+  if (kept) errors.push(`이미 배송중인 주문 ${kept}건은 그대로 둠`);
   if (settle.length && priced < rows.length) errors.push(`정산양식과 짝이 안 맞은 줄 ${rows.length - priced}건 (금액 0원으로 저장)`);
   return { total: rows.length + bad, saved: uniq.length, skipped, date, errors: errors.slice(0, 10), ...(settle.length ? { priced, amount } : {}) };
 }

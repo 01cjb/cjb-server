@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { requireWork } from "@/lib/work/auth";
 import { importSabangnetLogen } from "@/lib/carriers/logen-excel";
 import { importVuka } from "@/lib/channels/vuka-excel";
+import { importLogenSlips } from "@/lib/carriers/logen-slip";
 
+// 엑셀 올리기: source=slip(로젠에서 엑셀저장한 송장번호 파일 → 해당 주문을 배송중으로) /
 // 주문 엑셀 올리기: source=sabangnet(사방넷 「로젠택배 양식」, 금액을 넣으려면 settle=「정산양식」도 함께) / vuka(뷰카 엑셀출력)
 export async function POST(req: Request) {
   const { deny } = await requireWork({ menu: "waybill" });
@@ -15,6 +17,7 @@ export async function POST(req: Request) {
   if (!/\.xlsx$/i.test(file.name)) return NextResponse.json({ error: "xlsx 파일만 올릴 수 있습니다." }, { status: 400 });
   try {
     const buf = await file.arrayBuffer();
+    if (form?.get("source") === "slip") return NextResponse.json({ source: "slip", ...(await importLogenSlips(buf)) });
     if (form?.get("source") === "vuka") return NextResponse.json({ source: "vuka", ...(await importVuka(buf, date)) });
     const settle = form?.get("settle");
     if (settle instanceof File && settle.size > 0) {
