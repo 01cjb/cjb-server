@@ -1,10 +1,10 @@
-import { listAdminProducts, listCarriers, listContracts, listCustomers, listInvoices, listOrders, listShipments } from "@/lib/admin/repo";
+import { listAdminProducts, listCarriers, listContracts, listCustomers, listInvoices, listShipments } from "@/lib/admin/repo";
 import { CONTRACT_TYPE, GRADE_NAME, INVOICE_STATUS, ORDER_STATUS, PRODUCT_STATUS, SHIP_STATUS, type OrderStatus, type ShipStatus } from "@/lib/admin/types";
 import { adminEnabled } from "@/lib/auth";
 import { day, dt, trackUrl, won } from "@/lib/fmt";
 import type { Menu } from "@/lib/work/menus";
 import type { WorkMe } from "@/lib/work/auth";
-import { CHANNELS, STATUS_LABEL, channelColor, unifiedOrders } from "@/lib/channels/orders";
+import { CHANNELS, STATUS_LABEL, channelColor, orderWhen, unifiedOrders, type UOrder } from "@/lib/channels/orders";
 import { cafe24Config, getConnection, syncIfStale } from "@/lib/channels/cafe24";
 import SyncButton from "./SyncButton";
 import LogenPanel from "./LogenPanel";
@@ -21,6 +21,12 @@ import { Table, Tabs } from "@/components/admin/Table";
 type P = { menu: Menu; q: Record<string, string | undefined>; me: WorkMe };
 
 export const Low = 5; // 재고 부족 기준
+
+// 주문 일시 칸: 엑셀로 올린 주문은 시각이 없으므로 날짜만 보여주고 「시각 없음」 표시
+export function When({ o }: { o: Pick<UOrder, "orderedAt" | "noTime" | "orderDay"> }) {
+  const w = orderWhen(o);
+  return w ? <>{w.day}<span className="block text-[11px] text-neutral-400">시각 없음</span></> : <>{dt(o.orderedAt)}</>;
+}
 
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="mb-4 rounded-lg border border-dashed border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-500">{children}</p>;
@@ -46,19 +52,22 @@ export async function Tax({ q }: P) {
 }
 
 export async function Revenue() {
-  const orders = (await listOrders()).filter((o) => o.status !== "pending" && o.status !== "cancelled");
-  const by: Record<string, { n: number; sum: number; ship: number }> = {};
+  // 대시보드와 같은 기준: 전 채널 주문 중 입금대기·취소·반품을 뺀 금액. 달은 한국 날짜 기준
+  const orders = (await unifiedOrders()).filter((o) => !["cancelled", "returned", "pending"].includes(o.status));
+  const chs = Object.keys(CHANNELS);
+  const by: Record<string, { n: number; sum: number; ch: Record<string, number> }> = {};
   for (const o of orders) {
-    const m = new Date(o.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 7);
-    const r = (by[m] ??= { n: 0, sum: 0, ship: 0 });
-    r.n++; r.sum += o.total; r.ship += o.shipping_fee;
+    if (!o.orderedAt) continue;
+    const m = new Date(o.orderedAt).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 7);
+    const r = (by[m] ??= { n: 0, sum: 0, ch: {} });
+    r.n++; r.sum += o.total || 0; r.ch[o.channel] = (r.ch[o.channel] ?? 0) + (o.total || 0);
   }
   const rows = Object.entries(by).sort(([a], [b]) => b.localeCompare(a));
   return (
     <>
-      <Note>쇼핑몰 주문(결제완료 이후, 취소 제외) 기준 월별 매출입니다. 오프라인·도매 매출과 매출 전표는 이카운트 연동 후 합산됩니다.</Note>
-      <Table head={["월", "주문 수", "매출(배송비 포함)", "배송비", "상품 매출"]} empty={!rows.length}>
-        {rows.map(([m, r]) => <tr key={m}><td className="font-medium">{m}</td><td className="tabular-nums">{r.n}</td><td className="tabular-nums font-medium">{won(r.sum)}</td><td className="tabular-nums">{won(r.ship)}</td><td className="tabular-nums">{won(r.sum - r.ship)}</td></tr>)}
+      <Note>전 채널(뷰티웰·카페24·사방넷·뷰카) 주문 기준 월별 매출입니다. 입금대기·취소·반품은 뺍니다. 대시보드의 「누적 매출」과 같은 기준입니다. 사방넷·뷰카는 엑셀을 올린 날(정산일) 기준으로 잡힙니다. 오프라인·도매 매출과 매출 전표는 이카운트 연동 후 합산됩니다.</Note>
+      <Table head={["월", "주문 수", "매출 합계", ...chs.map((k) => CHANNELS[k])]} empty={!rows.length}>
+        {rows.map(([m, r]) => <tr key={m}><td className="font-medium">{m}</td><td className="tabular-nums">{r.n}</td><td className="tabular-nums font-medium">{won(r.sum)}</td>{chs.map((k) => <td key={k} className="tabular-nums">{r.ch[k] ? won(r.ch[k]) : <span className="text-neutral-300">-</span>}</td>)}</tr>)}
       </Table>
     </>
   );
@@ -177,7 +186,7 @@ export async function Orders({ q }: P) {
             <td className="max-w-[240px] text-xs">{o.items.length ? `${o.items[0].name}${o.items[0].option ? ` (${o.items[0].option})` : ""} × ${o.items[0].qty}${o.items.length > 1 ? ` 외 ${o.items.length - 1}건` : ""}` : "-"}</td>
             <td className="tabular-nums">{o.total ? won(o.total) : <span className="text-neutral-300">-</span>}</td>
             <td><Pill s={o.status} label={STATUS_LABEL[o.status] ?? o.status} />{o.statusText && o.channel !== "beautywell" && <span className="block text-[11px] text-neutral-400">{o.statusText}</span>}</td>
-            <td className="text-xs text-neutral-500">{dt(o.orderedAt)}</td>
+            <td className="text-xs text-neutral-500"><When o={o} /></td>
           </tr>
         ))}
       </Table>
@@ -222,10 +231,12 @@ export async function Channels({ q, me }: P) {
 
 export async function Shipping({ q }: P) {
   const s = q.s ?? "all";
-  const all = await listShipments();
+  const [all, uo] = await Promise.all([listShipments(), unifiedOrders()]);
   const list = s === "all" ? all : all.filter((x) => x.status === s);
+  const shippedAll = uo.filter((o) => o.status === "shipped").length;
   return (
     <>
+      <Note>이 화면은 <b>자사몰(뷰티웰) 배송만</b> 보여줍니다. 카페24·사방넷·뷰카를 합친 전 채널 「배송중」은 {shippedAll}건이며 <a href="/work/m/orders?s=shipped" className="font-semibold text-brand-700 underline">주문 화면</a>에서 볼 수 있습니다. (대시보드 「배송중」 숫자와 같은 기준)</Note>
       <Tabs cur={s} items={[{ key: "all", label: "전체", href: "?s=all", count: all.length }, ...(Object.keys(SHIP_STATUS) as ShipStatus[]).map((k) => ({ key: k, label: SHIP_STATUS[k], href: `?s=${k}`, count: all.filter((x) => x.status === k).length }))]} />
       <Table head={["주문번호", "받는 분", "상태", "출고", "배송완료"]} empty={!list.length}>
         {list.map((x) => <tr key={x.id}><td className="font-mono text-xs">{x.order_no ?? "-"}</td><td>{x.receiver_name ?? "-"}</td><td><Pill s={x.status} label={SHIP_STATUS[x.status]} /></td><td className="text-xs">{dt(x.shipped_at)}</td><td className="text-xs">{dt(x.delivered_at)}</td></tr>)}
@@ -245,7 +256,7 @@ export async function Waybill({ q }: P) {
       <LogenExcel date={date} counts={dayCounts(day)} />
       <LogenPanel ready={lc.ready} missing={lc.missing} env={lc.env} mock={!adminEnabled()} rows={rows} date={date}
         targets={targets.filter((o) => (o.orderedAt ? new Date(new Date(o.orderedAt).getTime() + 9 * 3600e3).toISOString().slice(0, 10) : "") === date).map((o) => ({ key: o.key, channel: o.channel, orderNo: o.orderNo, receiver: o.receiver ?? o.buyer, address: o.address ?? null,
-          item: o.items.length > 1 ? `${o.items[0]?.name} 외 ${o.items.length - 1}건` : o.items[0]?.name ?? "", orderedAt: o.orderedAt }))} />
+          item: o.items.length > 1 ? `${o.items[0]?.name} 외 ${o.items.length - 1}건` : o.items[0]?.name ?? "", orderedAt: o.orderedAt, noTimeDay: orderWhen(o)?.day ?? null }))} />
       <h2 className="mb-2 text-base font-bold">뷰티웰 배송 송장</h2>
       <Note>송장번호 미입력 <b className="text-rose-600">{missing}건</b>.</Note>
       <Table head={["주문번호", "받는 분", "택배사", "송장번호", "조회", "상태"]} empty={!list.length}>
