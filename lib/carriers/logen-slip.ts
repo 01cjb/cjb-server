@@ -35,8 +35,22 @@ export async function readSlips(buf: ArrayBuffer): Promise<SlipLine[]> {
     if (Object.keys(cells).some((k) => /운송장|송장번호/.test(k))) { headRow = i; Object.assign(head, cells); }
   }
   if (!headRow) throw new Error("로젠 송장 엑셀이 아닙니다. (운송장번호 칸이 필요합니다)");
+  // 로젠 「주문등록/출력(복수건)」 엑셀은 머리글이 두 줄: 윗줄 「수하인」 아래에 「이름·주소·상세주소·전화·휴대폰」이 따로 있음
+  // (뒤쪽에 「송하인」 묶음도 같은 이름으로 있으므로, 「수하인」 칸에서 시작해 다음 윗줄 머리글 전까지만 봄)
+  const sub: Record<string, number> = {};
+  const start = Object.entries(head).find(([k]) => /^(수하인|수취인|받는분)/.test(k))?.[1] ?? 0;
+  if (start) {
+    const tops = Object.values(head).filter((c) => c > start);
+    const end = tops.length ? Math.min(...tops) : start + 8;
+    ws.getRow(headRow + 1).eachCell((c, colNo) => { const t = norm(cellText(c.value)); if (t && colNo >= start && colNo < end && !(t in sub)) sub[t] = colNo; });
+  }
   const col = (...res: RegExp[]) => { for (const re of res) { const k = Object.keys(head).find((h) => re.test(h)); if (k) return head[k]; } return 0; };
-  const C = { slip: col(/^운송장번호/, /^송장번호/, /운송장|송장번호/), no: col(/^주문번호/, /주문번호/), name: col(/^수하인명?$/, /^수취인명?$/, /^받는분/, /수하인|수취인/), tel: col(/수하인.*(전화|휴대|연락)/, /수취인.*(전화|휴대|연락)/, /^(전화|휴대|연락)/) };
+  const C = {
+    slip: col(/^운송장번호/, /^송장번호/, /운송장|송장번호/), no: col(/^주문번호/, /주문번호/),
+    name: sub["이름"] || col(/^수하인명?$/, /^수취인명?$/, /^받는분/, /수하인|수취인/),
+    tel: sub["휴대폰"] || col(/수하인.*(휴대|전화|연락)/, /수취인.*(휴대|전화|연락)/, /^(휴대|전화|연락)/),
+    tel2: sub["전화"] || 0,
+  };
   if (!C.no && !C.name) throw new Error("로젠 송장 엑셀에 주문번호나 받는 분 이름 칸이 없습니다.");
   const get = (r: ExcelJS.Row, c: number) => (c ? cellText(r.getCell(c).value).replace(/\s+/g, " ").trim() : "");
   const out: SlipLine[] = [];
@@ -44,7 +58,7 @@ export async function readSlips(buf: ArrayBuffer): Promise<SlipLine[]> {
     if (i <= headRow) return;
     const slip = digits(get(r, C.slip));
     if (slip.length < 10 || slip.length > 13) return;
-    out.push({ slip, no: get(r, C.no).replace(/\.0$/, ""), name: get(r, C.name), tel: digits(get(r, C.tel)) });
+    out.push({ slip, no: get(r, C.no).replace(/\.0$/, ""), name: get(r, C.name), tel: digits(get(r, C.tel)) || digits(get(r, C.tel2)) });
   });
   return out;
 }
