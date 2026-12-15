@@ -9,6 +9,7 @@ import { cafe24Config, getConnection, syncIfStale } from "@/lib/channels/cafe24"
 import SyncButton from "./SyncButton";
 import LogenPanel from "./LogenPanel";
 import LogenExcel from "./LogenExcel";
+import WaybillRequest from "./WaybillRequest";
 import { dayCounts, waybillDay } from "@/lib/carriers/logen-excel";
 import { listWaybills, logenConfig, waybillTargets } from "@/lib/carriers/logen";
 import Pill from "@/components/admin/Pill";
@@ -253,6 +254,7 @@ export async function Waybill({ q }: P) {
   const missing = list.filter((x) => !x.tracking_no).length;
   return (
     <>
+      <WaybillRequest date={date} />
       <LogenExcel date={date} counts={dayCounts(day)} />
       <LogenPanel ready={lc.ready} missing={lc.missing} env={lc.env} mock={!adminEnabled()} rows={rows} date={date}
         targets={targets.filter((o) => (o.orderedAt ? new Date(new Date(o.orderedAt).getTime() + 9 * 3600e3).toISOString().slice(0, 10) : "") === date).map((o) => ({ key: o.key, channel: o.channel, orderNo: o.orderNo, receiver: o.receiver ?? o.buyer, address: o.address ?? null,
