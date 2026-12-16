@@ -26,7 +26,10 @@ export default function Price({ p, large = false }: { p: Product; large?: boolea
         {rate > 0 && <span className="font-bold text-accent">{rate}%</span>}
         <span className="font-bold">{won(sell)}<span className="text-[0.7em] font-medium">원</span></span>
       </div>
-      {!isSalon && (p.salon_price || p.has_vip_price) && (
+      {!isSalon && p.salon_price && (
+        <div className={`font-semibold text-gold-ink ${large ? "text-sm" : "text-[11px]"}`}>VIP가 {won(p.salon_price)}원</div>
+      )}
+      {!isSalon && !p.salon_price && p.has_vip_price && (
         <div className={`font-semibold text-gold-ink ${large ? "text-sm" : "text-[11px]"}`}>VIP가 · 미용사 인증 후 공개</div>
       )}
       {isSalon && p.salon_price && <div className={`font-semibold text-brand-600 ${large ? "text-sm" : "text-[11px]"}`}>VIP가 적용</div>}
