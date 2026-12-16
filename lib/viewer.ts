@@ -16,6 +16,9 @@ export async function getViewer(): Promise<Viewer> {
     return v === "guest" || v === "general" ? v : "all";
   }
   if (!me.user) return "guest";
+  // 관리자·직원은 VIP가까지 모두 볼 수 있음 (운영 확인용)
+  const role = (me.user as { role?: string }).role;
+  if (role === "admin" || role === "staff") return "vip";
   const g = me.user.grade_id;
   return g === "salon" || g === "vip" ? g : "general";
 }
