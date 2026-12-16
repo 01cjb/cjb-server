@@ -15,6 +15,7 @@ export type Product = {
   has_vip_price?: boolean; // VIP가가 있지만 숫자는 보내지 않음
   stock: number;
   thumbnail_url?: string | null;
+  images?: string[] | null; // 상세페이지 이미지(위에서 아래 순서)
   badges: string[];
   is_best: boolean;
   is_new: boolean;
