@@ -57,6 +57,25 @@ async function clientInfo() {
 
 const GENERIC = "이름·연락처·PIN을 확인해 주세요.";
 
+// 테스트 계정: 로그인 화면의 「테스트 입장」 버튼으로 PIN 없이 들어오는 전체 보기 계정.
+// 끄려면 사용자·권한 화면에서 이 계정을 「사용 중지」로 바꾸면 됨.
+export const TEST_USER_ID = "00000000-0000-4000-8000-000000000001";
+export const isTestUser = (u: { id: string }) => u.id === TEST_USER_ID;
+
+// 테스트 입장 (PIN 없음). 계정이 「사용 중」일 때만 됨.
+export async function loginTest(): Promise<{ ok: true; token: string } | { ok: false; error: string; status: number }> {
+  if (!workLive()) return { ok: false, error: "지금은 테스트 입장을 쓸 수 없습니다.", status: 503 };
+  const { data } = await db().from("work_users").select("id,status").eq("id", TEST_USER_ID).maybeSingle();
+  if (!data || data.status !== "active") return { ok: false, error: "테스트 계정이 꺼져 있습니다. 대표에게 문의하세요.", status: 403 };
+  const { ip, ua } = await clientInfo();
+  const now = new Date(), token = newToken();
+  await db().from("work_sessions").insert({ token_hash: sha256(token), user_id: TEST_USER_ID, expires_at: new Date(now.getTime() + SESSION_HOURS * 3600_000).toISOString(), ip, user_agent: ua });
+  await db().from("work_users").update({ last_login_at: now.toISOString() }).eq("id", TEST_USER_ID);
+  await db().from("work_sessions").delete().lt("expires_at", now.toISOString());
+  await db().from("work_login_logs").insert({ user_id: TEST_USER_ID, name: "테스트 계정", phone: null, ok: true, reason: "test", ip });
+  return { ok: true, token };
+}
+
 // 로그인: 연락처 입력 시 이름+연락처로, 미입력 시 연락처 미등록 직원만 이름으로 찾음
 export async function login(nameIn: string, phoneIn: string, pin: string): Promise<{ ok: true; token: string; user: WorkUser } | { ok: false; error: string; status: number }> {
   const name = nameIn.trim(), phone = digits(phoneIn);
