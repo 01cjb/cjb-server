@@ -10,6 +10,9 @@ import type { Product } from "./types";
 export type Viewer = "guest" | "general" | "salon" | "vip" | "all";
 
 export async function getViewer(): Promise<Viewer> {
+  // 오픈 전 점검용: 누구나(로그인 전 포함) 판매가·VIP가를 모두 본다.
+  // 다시 등급별 공개로 되돌리려면 Vercel 환경변수 HIDE_VIP_PRICES=1 을 넣으면 된다.
+  if (process.env.HIDE_VIP_PRICES !== "1") return "vip";
   const me = await getMe();
   if (me.mock) {
     const v = process.env.MOCK_VIEWER; // 로컬 테스트용: guest | general
