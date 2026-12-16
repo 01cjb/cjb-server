@@ -31,16 +31,6 @@ export default function LoginForm({ next, demo }: { next: string; demo?: { name:
     } finally { setBusy(false); }
   }
 
-  async function enterTest() {
-    setErr(""); setBusy(true);
-    try {
-      const r = await fetch("/api/work/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ test: true }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErr(j.error ?? "테스트 계정으로 들어가지 못했습니다."); return; }
-      location.href = "/work/m/sku";
-    } finally { setBusy(false); }
-  }
-
   const input = "w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-3 text-[15px] outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -62,10 +52,6 @@ export default function LoginForm({ next, demo }: { next: string; demo?: { name:
         {busy ? "확인 중…" : "입장"}
       </button>
       <p className="text-xs leading-relaxed text-neutral-500">PIN은 대표가 발급합니다. 연락처 미등록 직원은 이름·PIN만으로 입장할 수 있습니다(인사 카드에 연락처 등록 권장). PIN 5회 오류 시 15분간 잠깁니다.</p>
-      <div className="border-t border-neutral-200 pt-4">
-        <button type="button" onClick={enterTest} disabled={busy} className="w-full rounded-lg border border-neutral-300 bg-white py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50">테스트 계정으로 입장</button>
-        <p className="mt-1.5 text-center text-xs text-neutral-400">PIN 없이 들어가며, 상품 DB(SKU 목록)만 볼 수 있습니다.</p>
-      </div>
       {demo && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">목업 모드 데모: 이름 <b>{demo.name}</b> · 연락처 <b>{demo.phone}</b> · PIN <b>{demo.pin}</b></p>
       )}
