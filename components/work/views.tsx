@@ -17,6 +17,7 @@ import { DirectiveActions, DirectiveForm, DocDelete, DocUpload } from "./DocsFor
 import { DIRECTIVE_STATUS, TO_TEAMS, listDirectives, listDocs, listOrg, myBoxes, type Directive, DATED_BOX, listFolders } from "@/lib/work/docs";
 import { USER_TEAMS } from "@/lib/work/menus";
 import { Table, Tabs } from "@/components/admin/Table";
+import { SKU_PAGE, SKU_STATUS, listSku } from "@/lib/work/sku";
 
 // 메뉴별 화면 — 기존 쇼핑몰 DB를 조회 전용으로 보여줌 (수정은 이후 단계에서 메뉴별로 추가)
 type P = { menu: Menu; q: Record<string, string | undefined>; me: WorkMe };
@@ -527,6 +528,44 @@ export async function TechAi({ me }: P) {
   );
 }
 
+// 상품 DB — 전체 상품 SKU 목록 (조회 전용). 쇼핑몰에 올라간 상품과는 별개인 사내 표
+export async function Sku({ q }: P) {
+  const s = q.s && SKU_STATUS[q.s] ? q.s : "all";
+  const r = await listSku({ q: q.q, status: s === "all" ? undefined : s, page: Number(q.p) || 1 });
+  const qs = (o: { s?: string; p?: number }) => `?${new URLSearchParams({ s: o.s ?? s, ...(r.q ? { q: r.q } : {}), ...(o.p && o.p > 1 ? { p: String(o.p) } : {}) })}`;
+  const pages = Math.max(1, Math.ceil(r.total / SKU_PAGE));
+  const tone: Record<string, string> = { on: "bg-emerald-50 text-emerald-700", off: "bg-neutral-100 text-neutral-500", soldout: "bg-rose-50 text-rose-600" };
+  return (
+    <>
+      <Note>전체 상품 SKU 목록입니다 (상품번호 · 이카운트 코드 · 판매가). 쇼핑몰(뷰티웰)에 올라간 상품과는 별개인 사내 조회용이며, 여기 있다고 쇼핑몰에 보이지는 않습니다.</Note>
+      <form className="mb-4 flex gap-2" action="">
+        <input type="hidden" name="s" value={s} />
+        <input name="q" defaultValue={r.q} placeholder="상품명 · 상품번호 · 이카운트 코드로 찾기" className="w-full max-w-md rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+        <button className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">찾기</button>
+        {r.q && <a href={`?s=${s}`} className="rounded-lg px-3 py-2 text-sm text-neutral-500 ring-1 ring-neutral-200">지우기</a>}
+      </form>
+      <Tabs cur={s} items={[{ key: "all", label: "전체", href: qs({ s: "all" }), count: r.counts.all }, ...Object.entries(SKU_STATUS).map(([k, l]) => ({ key: k, label: l, href: qs({ s: k }), count: r.counts[k] ?? 0 }))]} />
+      <Table head={["상품명", "상품번호", "이카운트 코드", "이카운트 품목명", "판매가", "할인가", "상태"]} empty={!r.list.length}>
+        {r.list.map((x) => (
+          <tr key={x.id}><td className="font-medium">{x.name}</td>
+            <td className="font-mono text-xs text-neutral-500">{x.product_no}</td><td className="font-mono text-xs">{x.ecount_code ?? "-"}</td>
+            <td className="text-xs text-neutral-500">{x.ecount_name ?? "-"}</td>
+            <td className="tabular-nums">{won(x.price)}</td><td className="tabular-nums">{won(x.discount_price)}</td>
+            <td><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${tone[x.sale_status] ?? ""}`}>{SKU_STATUS[x.sale_status] ?? x.sale_status}</span></td></tr>
+        ))}
+      </Table>
+      <div className="mt-4 flex items-center justify-between text-sm text-neutral-500">
+        <span>{r.total.toLocaleString("ko-KR")}건 중 {r.total ? (r.page - 1) * SKU_PAGE + 1 : 0}~{Math.min(r.page * SKU_PAGE, r.total)}</span>
+        <span className="flex items-center gap-2">
+          {r.page > 1 && <a href={qs({ p: r.page - 1 })} className="rounded-lg px-3 py-1.5 ring-1 ring-neutral-200">‹ 이전</a>}
+          <span>{r.page} / {pages}</span>
+          {r.page < pages && <a href={qs({ p: r.page + 1 })} className="rounded-lg px-3 py-1.5 ring-1 ring-neutral-200">다음 ›</a>}
+        </span>
+      </div>
+    </>
+  );
+}
+
 export const VIEWS: Record<string, (p: P) => React.ReactNode | Promise<React.ReactNode>> = {
-  docs: Docs, org: Org, "tech-ai": TechAi, tax: Tax, revenue: Revenue, clients: Clients, store: Store, inventory: Inventory, orders: Orders, shipping: Shipping, waybill: Waybill, frontend: Frontend, backend: Backend, channels: Channels,
+  sku: Sku, docs: Docs, org: Org, "tech-ai": TechAi, tax: Tax, revenue: Revenue, clients: Clients, store: Store, inventory: Inventory, orders: Orders, shipping: Shipping, waybill: Waybill, frontend: Frontend, backend: Backend, channels: Channels,
 };
