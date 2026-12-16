@@ -12,6 +12,13 @@ const SESSION_HOURS = 12;
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 15;
 
+// 테스트 계정: 로그인 화면의 「테스트 계정으로 입장」 버튼으로 PIN 없이 들어오는 구경용 계정.
+// 볼 수 있는 메뉴는 아래 목록으로 고정 (사용자·권한 화면에서 체크를 더 해도 늘어나지 않음).
+// 끄려면 사용자·권한 화면에서 이 계정을 「사용 중지」로 바꾸면 됨
+export const TEST_USER_ID = "00000000-0000-4000-8000-000000000001";
+export const TEST_MENUS = ["sku"];
+export const isTestUser = (u: { id: string }) => u.id === TEST_USER_ID;
+
 export type WorkUser = {
   id: string; name: string; phone: string | null; team: string; position: string | null; is_owner: boolean;
   status: "active" | "disabled"; failed_count: number; locked_until: string | null; pin_set_at: string | null;
@@ -27,6 +34,7 @@ export const allMenuKeys = () => MENUS.map((m) => m.key);
 export const canSee = (me: WorkMe, key: string) => me.is_owner || me.menus.includes(key);
 
 async function menusOf(u: WorkUser): Promise<string[]> {
+  if (isTestUser(u)) return TEST_MENUS;
   if (u.is_owner) return allMenuKeys();
   if (!workLive()) return mock.menus(u.id);
   const { data } = await db().from("work_user_menus").select("menu_key").eq("user_id", u.id);
@@ -47,6 +55,7 @@ export const getWorkMe = cache(async (): Promise<WorkMe | null> => {
     u = (data as WorkUser) ?? null;
   }
   if (!u || u.status !== "active") return null;
+  if (isTestUser(u)) u = { ...u, is_owner: false }; // 테스트 계정은 어떤 경우에도 대표 권한 없음
   return { ...u, menus: await menusOf(u) };
 });
 
@@ -101,6 +110,20 @@ export async function login(nameIn: string, phoneIn: string, pin: string): Promi
   await db().from("work_sessions").delete().lt("expires_at", now.toISOString());
   await log(hit.id, true, "ok");
   return { ok: true, token, user: hit };
+}
+
+// 테스트 계정 입장 (PIN 없음). 계정이 「사용 중」일 때만 되고, SKU 목록만 볼 수 있음
+export async function loginTest(): Promise<{ ok: true; token: string } | { ok: false; error: string; status: number }> {
+  if (!workLive()) return { ok: false, error: "지금은 테스트 계정을 쓸 수 없습니다.", status: 503 };
+  const { data } = await db().from("work_users").select("id,status").eq("id", TEST_USER_ID).maybeSingle();
+  if (!data || data.status !== "active") return { ok: false, error: "테스트 계정이 꺼져 있습니다. 대표에게 문의하세요.", status: 403 };
+  const { ip, ua } = await clientInfo();
+  const now = new Date(), token = newToken();
+  await db().from("work_sessions").insert({ token_hash: sha256(token), user_id: TEST_USER_ID, expires_at: new Date(now.getTime() + SESSION_HOURS * 3600_000).toISOString(), ip, user_agent: ua });
+  await db().from("work_users").update({ last_login_at: now.toISOString() }).eq("id", TEST_USER_ID);
+  await db().from("work_sessions").delete().lt("expires_at", now.toISOString());
+  await db().from("work_login_logs").insert({ user_id: TEST_USER_ID, name: "테스트 계정", phone: null, ok: true, reason: "test", ip });
+  return { ok: true, token };
 }
 
 export async function logout() {
