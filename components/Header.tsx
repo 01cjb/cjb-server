@@ -9,6 +9,7 @@ import { useStore } from "./Store";
 import type { Category } from "@/lib/types";
 
 const menus = [
+  { href: "/category/all", label: "상품 전체보기", cls: "font-bold" },
   { href: "/category/vip", label: "★VIP 전용관★", cls: "text-gold font-bold" },
   { href: "/category/best", label: "BEST 추천상품", cls: "font-bold" },
   { href: "/category/new", label: "NEW 신상품", cls: "font-bold" },
@@ -88,6 +89,11 @@ export default function Header({ categories, session, loggedIn }: { categories: 
             </div>
             <p className="font-bold mb-2">전체 카테고리</p>
             <ul className="grid gap-1 @3xl:grid-cols-4">
+              <li>
+                <Link href="/category/all" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2.5 font-semibold text-brand-700">
+                  <span>🛍</span>상품 전체보기
+                </Link>
+              </li>
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link href={`/category/${c.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 hover:bg-brand-50">
