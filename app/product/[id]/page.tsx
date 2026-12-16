@@ -46,9 +46,19 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <span className="px-5 py-3 text-neutral-400">상품문의</span>
           <span className="px-5 py-3 text-neutral-400">배송/교환</span>
         </div>
-        <div className="py-12 text-center text-neutral-400 text-sm bg-neutral-50 rounded-b-xl">
-          {p.description ?? "상세 이미지 영역 (관리자에서 상세페이지 이미지 업로드)"}
-        </div>
+        {p.images && p.images.length > 0 ? (
+          <div className="mx-auto max-w-[860px] pt-6">
+            {p.description && <p className="px-4 pb-4 text-sm text-neutral-600 whitespace-pre-line">{p.description}</p>}
+            {p.images.map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={src} alt={`${p.name} 상세 ${i + 1}`} loading={i < 2 ? "eager" : "lazy"} className="block w-full h-auto" />
+            ))}
+          </div>
+        ) : (
+          <div className="py-12 text-center text-neutral-400 text-sm bg-neutral-50 rounded-b-xl">
+            {p.description ?? "상세 이미지 준비 중입니다."}
+          </div>
+        )}
       </div>
 
       {related.length > 0 && (
