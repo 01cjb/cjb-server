@@ -227,7 +227,7 @@ function VipForm({ onDone }: { onDone: () => void }) {
         {file && <p className="mt-1 text-[11px] text-emerald-600">사진 선택됨: {file.name}</p>}
       </div>
       {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{err}</p>}
-      <button disabled={busy} className="w-full rounded-xl bg-brand-600 py-2.5 font-semibold text-white disabled:opacity-40">{busy ? "보내는 중…" : "인증 요청 보내기"}</button>
+      <button disabled={busy || !file} className="w-full rounded-xl bg-brand-600 py-2.5 font-semibold text-white disabled:opacity-40">{busy ? "보내는 중…" : !file ? "면허증 사진을 올려 주세요" : "인증 요청 보내기"}</button>
       <p className="text-[11px] text-neutral-400">보내 주신 정보는 VIP 인증 확인에만 쓰이고, 담당자만 볼 수 있어요.</p>
     </form>
   );
