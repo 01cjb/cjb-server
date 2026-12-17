@@ -7,6 +7,7 @@ import BottomTabBar from "@/components/BottomTabBar";
 import { StoreProvider } from "@/components/Store";
 import PwaRegister from "@/components/PwaRegister";
 import { MainShell, PhoneShell, ShopOnly } from "@/components/ShopChrome";
+import ShopMini from "@/components/ShopMini";
 import { getCategories } from "@/lib/data";
 import { company } from "@/lib/company";
 import { getMe } from "@/lib/me";
@@ -41,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PhoneShell>
             <ShopOnly><Header categories={categories} session={session} loggedIn={me.mock || !!me.user} /></ShopOnly>
             <MainShell>{children}</MainShell>
-            <ShopOnly><Footer /><BottomTabBar /></ShopOnly>
+            <ShopOnly><Footer /><BottomTabBar /><ShopMini /></ShopOnly>
           </PhoneShell>
         </StoreProvider>
         <PwaRegister />
