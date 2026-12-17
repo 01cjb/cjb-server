@@ -24,7 +24,7 @@ export default function BottomTabBar() {
         {tabs.slice(0, 2).map(({ href, label, Icon }) => <Tab key={href} href={href} label={label} Icon={Icon} path={path} />)}
         <li>
           <button onClick={openMini} aria-label="쇼핑 도우미 미니 열기" className="flex w-full flex-col items-center gap-0.5 pb-1 text-[11px] font-semibold text-brand-600">
-            <span className="-mt-2 grid size-12 place-items-center rounded-full bg-white shadow-sm ring-1 ring-brand-100"><img src={MINI_FACE} alt="" width={44} height={44} className="size-11" /></span>미니
+            <span className="-mt-2 grid size-12 place-items-center overflow-hidden rounded-full bg-white shadow-sm ring-2 ring-brand-700"><img src={MINI_FACE} alt="" width={52} height={52} className="size-[52px] object-contain" /></span>미니
           </button>
         </li>
         {tabs.slice(2).map(({ href, label, Icon }) => <Tab key={href} href={href} label={label} Icon={Icon} path={path} badge={href === "/cart" ? count : 0} />)}
