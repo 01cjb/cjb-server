@@ -18,6 +18,8 @@ import { DIRECTIVE_STATUS, TO_TEAMS, listDirectives, listDocs, listOrg, myBoxes,
 import { USER_TEAMS } from "@/lib/work/menus";
 import { Table, Tabs } from "@/components/admin/Table";
 import { SKU_PAGE, SKU_STATUS, listSku } from "@/lib/work/sku";
+import { VIP_STATUS, listVip } from "@/lib/work/vip";
+import { VipActions } from "./VipActions";
 
 // 메뉴별 화면 — 기존 쇼핑몰 DB를 조회 전용으로 보여줌 (수정은 이후 단계에서 메뉴별로 추가)
 type P = { menu: Menu; q: Record<string, string | undefined>; me: WorkMe };
@@ -566,6 +568,38 @@ export async function Sku({ q }: P) {
   );
 }
 
+// VIP 인증(미용사) — 쇼핑몰 미니에서 들어온 인증 요청을 확인하고 승인·반려
+export async function SalonCert({ q }: P) {
+  const s = q.s && VIP_STATUS[q.s] ? q.s : "pending";
+  const { list, counts } = await listVip(s === "all" ? undefined : s);
+  const qs = (k: string) => `?s=${k}`;
+  const tone: Record<string, string> = { pending: "bg-amber-50 text-amber-700", approved: "bg-emerald-50 text-emerald-700", rejected: "bg-rose-50 text-rose-600" };
+  return (
+    <>
+      <Note>쇼핑몰 「미니」의 💜 VIP 인증 요청이 여기로 들어옵니다. 면허증 사진을 확인하고 승인하면, 로그인 회원은 등급이 미용실회원(VIP가)으로 바뀝니다. 비로그인 신청은 뷰티웰 아이디로 회원을 찾아 처리하세요.</Note>
+      <Tabs cur={s} items={[
+        { key: "pending", label: "대기", href: qs("pending"), count: counts.pending },
+        { key: "approved", label: "승인", href: qs("approved"), count: counts.approved },
+        { key: "rejected", label: "반려", href: qs("rejected"), count: counts.rejected },
+        { key: "all", label: "전체", href: qs("all"), count: counts.all },
+      ]} />
+      <Table head={["신청일", "성함", "뷰티웰 아이디", "매장명", "웰리케어", "면허증", "상태 · 처리"]} empty={!list.length}>
+        {list.map((r) => (
+          <tr key={r.id}>
+            <td className="whitespace-nowrap text-xs text-neutral-500">{day(r.created_at)}</td>
+            <td className="font-medium">{r.name}{r.phone ? <span className="block text-[11px] text-neutral-400">{r.phone}</span> : null}</td>
+            <td className="font-mono text-xs">{r.bw_id}</td>
+            <td className="text-sm">{r.salon_name}</td>
+            <td className="text-xs">{r.welly ? "사용" : "미사용"}</td>
+            <td>{r.license_url ? <a href={r.license_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-brand-700 underline">사진 보기</a> : <span className="text-xs text-neutral-400">없음</span>}</td>
+            <td>{r.status === "pending" ? <VipActions id={r.id} status={r.status} /> : <div className="flex flex-col items-end gap-0.5"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${tone[r.status]}`}>{VIP_STATUS[r.status]}</span>{r.memo ? <span className="text-[11px] text-neutral-400">{r.memo}</span> : null}{r.handled_by ? <span className="text-[11px] text-neutral-400">{r.handled_by}</span> : null}</div>}</td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  );
+}
+
 export const VIEWS: Record<string, (p: P) => React.ReactNode | Promise<React.ReactNode>> = {
-  sku: Sku, docs: Docs, org: Org, "tech-ai": TechAi, tax: Tax, revenue: Revenue, clients: Clients, store: Store, inventory: Inventory, orders: Orders, shipping: Shipping, waybill: Waybill, frontend: Frontend, backend: Backend, channels: Channels,
+  sku: Sku, docs: Docs, org: Org, "tech-ai": TechAi, tax: Tax, revenue: Revenue, clients: Clients, store: Store, inventory: Inventory, orders: Orders, shipping: Shipping, waybill: Waybill, frontend: Frontend, backend: Backend, channels: Channels, "salon-cert": SalonCert,
 };
