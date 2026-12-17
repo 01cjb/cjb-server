@@ -4,14 +4,14 @@
   --color-brand-50: #f7f2fb;
   --color-brand-100: #ede3f6;
   --color-brand-200: #d9c5ec;
-  --color-brand-500: #7b3fa8;
-  --color-brand-600: #6a2f96;
-  --color-brand-700: #55237a;
+  --color-brand-500: #6a2f96;
+  --color-brand-600: #531d86;
+  --color-brand-700: #3c1266;
   --color-accent: #e8336e;
-  /* 새 디자인 (2026-11): 진보라 + 골드 포인트 */
-  --color-plum: #3b1d5a;
-  --color-plum-2: #4c2673;
-  --color-gold: #f4c95d;
+  /* 새 디자인 (2026-12): 더 진한 보라 + 형광 노랑 포인트 */
+  --color-plum: #2a0f45;
+  --color-plum-2: #3a1a5c;
+  --color-gold: #ffdd2d;
   --color-gold-50: #fff8e6;
   --color-gold-100: #fbecc0;
   --color-gold-ink: #7a5a12;
