@@ -113,8 +113,11 @@ export default async function Home() {
       </section>
 
       {banners.length > 0 && (
-        <div className="max-w-6xl mx-auto pt-4">
-          <div className="[&>div]:min-h-0 [&>div]:!aspect-[16/9] [&>div]:!h-auto [&>div]:!rounded-none @3xl:[&>div]:!rounded-[20px]"><HeroSlider banners={banners} /></div>
+        <div className="max-w-6xl mx-auto px-4 pt-4">
+          <div className="rounded-[20px] border border-[#ece6f1] bg-white p-4">
+            <div className="flex justify-between items-center mb-3"><h3 className="text-[15px] font-bold">진행 중인 이벤트</h3><Link href="/events" className="text-[11.5px] text-neutral-500">전체보기 ›</Link></div>
+            <div className="[&>div]:min-h-0 [&>div]:!aspect-[16/9] [&>div]:!h-auto"><HeroSlider banners={banners} /></div>
+          </div>
         </div>
       )}
 
