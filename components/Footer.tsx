@@ -3,7 +3,7 @@ import { company } from "@/lib/company";
 
 export default function Footer() {
   return (
-    <footer className="bg-white/50 border-t border-[#e4dcee] mt-16 text-xs text-neutral-500">
+    <footer className="bg-white/50 border-t border-[#e4dcee] mt-16 pb-20 @3xl:pb-0 text-xs text-neutral-500">
       <div className="max-w-6xl mx-auto px-4 py-8 grid gap-6 @3xl:grid-cols-3">
         <div className="@3xl:col-span-2 space-y-1">
           <div className="flex flex-wrap gap-4 text-neutral-700 font-medium mb-3">
