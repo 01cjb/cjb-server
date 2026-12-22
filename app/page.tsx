@@ -100,7 +100,7 @@ export default async function Home() {
             <div>
               <p className="text-[13px] opacity-80">{who}, 안녕하세요</p>
               <h1 className="text-[22px] @3xl:text-3xl font-extrabold leading-snug mt-1">오늘 필요한 재료,<br /><em className="not-italic text-plum bg-gold rounded-md px-1.5">뷰티웰에서 바로 주문하세요</em></h1>
-              <div className="flex gap-2 mt-4"><Link href="/reorder" className="rounded-xl bg-gold text-plum font-bold text-sm px-4 py-2.5">재주문하기</Link><Link href="/categories" className="rounded-xl bg-white/10 font-semibold text-sm px-4 py-2.5">카테고리 보기</Link></div>
+              <div className="flex gap-2 mt-4"><Link href="/reorder" className="rounded-xl bg-gold text-plum font-bold text-sm px-4 py-2.5">재주문하기</Link><Link href="/mypage/orders" className="rounded-xl bg-white/10 font-semibold text-sm px-4 py-2.5">주문배송조회</Link></div>
             </div>
           ) : (
             <div>
