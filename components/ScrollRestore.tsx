@@ -7,20 +7,33 @@ export default function ScrollRestore() {
   useEffect(() => {
     const key = `scrollpos:${window.location.pathname}${window.location.search}`;
     const saved = sessionStorage.getItem(key);
-    if (saved) {
-      const y = parseInt(saved, 10);
-      const restore = () => window.scrollTo(0, y);
-      restore();
-      const t1 = setTimeout(restore, 80);
-      const t2 = setTimeout(restore, 250);
-      const t3 = setTimeout(restore, 500);
-      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-    }
+    const y = saved ? parseInt(saved, 10) : 0;
+    if (!y) return;
+    // Next.js 라우터가 네비게이션 직후 스크롤을 맨 위로 리셋하는 타이밍과
+    // 겹칠 수 있어, 일정 시간 동안 반복해서 위치를 다시 맞춰준다.
+    let frames = 0;
+    const maxFrames = 90; // 약 1.5초(60fps 기준)
+    let raf = 0;
+    const tick = () => {
+      if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+      frames++;
+      if (frames < maxFrames) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   useEffect(() => {
     const key = `scrollpos:${window.location.pathname}${window.location.search}`;
-    const onScroll = () => sessionStorage.setItem(key, String(window.scrollY));
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        // 0으로 리셋되는 건 저장하지 않는다(네비게이션 중 리셋과 구분하기 위함).
+        if (window.scrollY > 0) sessionStorage.setItem(key, String(window.scrollY));
+      });
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
