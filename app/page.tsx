@@ -100,7 +100,7 @@ export default async function Home() {
             <div>
               <p className="text-[13px] opacity-80">{who}, 안녕하세요</p>
               <h1 className="text-[22px] @3xl:text-3xl font-extrabold leading-snug mt-1">오늘 필요한 재료,<br /><em className="not-italic text-plum bg-gold rounded-md px-1.5">뷰티웰에서 바로 주문하세요</em></h1>
-              <div className="flex gap-2 mt-4"><Link href="/reorder" className="rounded-xl bg-gold text-plum font-bold text-sm px-4 py-2.5">재주문하기</Link><Link href="/mypage/orders" className="rounded-xl bg-white/10 font-semibold text-sm px-4 py-2.5">주문배송조회</Link></div>
+              <div className="flex gap-2 mt-4"><Link href="/reorder" className="rounded-xl bg-gold text-plum font-bold text-sm px-4 py-2.5">재주문하기</Link><Link href="/categories" className="rounded-xl bg-white/10 font-semibold text-sm px-4 py-2.5">카테고리 보기</Link></div>
             </div>
           ) : (
             <div>
@@ -111,6 +111,12 @@ export default async function Home() {
           )}
         </div>
       </section>
+
+      {banners.length > 0 && (
+        <div className="max-w-6xl mx-auto pt-4">
+          <div className="[&>div]:min-h-0 [&>div]:!aspect-[16/9] [&>div]:!h-auto [&>div]:!rounded-none @3xl:[&>div]:!rounded-[20px]"><HeroSlider banners={banners} /></div>
+        </div>
+      )}
 
       <div className="max-w-6xl mx-auto px-4 pt-4 grid grid-cols-[minmax(0,1fr)] gap-3 @3xl:grid-cols-2 @3xl:gap-4">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 content-start min-w-0">
@@ -159,12 +165,6 @@ export default async function Home() {
             <Link href="/benefits" className="flex items-center justify-between rounded-[20px] bg-plum text-white p-4">
               <div><small className="text-[11.5px] text-gold-100">신규 회원 혜택</small><p className="font-bold">가입하면 2,000원 쿠폰 지급</p></div><span className="text-gold font-extrabold">받기 ›</span>
             </Link>
-          )}
-          {banners.length > 0 && (
-            <div className="rounded-[20px] border border-[#ece6f1] bg-white p-4">
-              <div className="flex justify-between items-center mb-3"><h3 className="text-[15px] font-bold">진행 중인 이벤트</h3><Link href="/events" className="text-[11.5px] text-neutral-500">전체보기 ›</Link></div>
-              <div className="[&>div]:min-h-0 [&>div]:!aspect-[16/9] [&>div]:!h-auto"><HeroSlider banners={banners} /></div>
-            </div>
           )}
         </div>
       </div>
