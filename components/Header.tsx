@@ -69,8 +69,9 @@ export default function Header({ categories, session, loggedIn }: { categories: 
         <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-1 py-3 px-2 font-semibold shrink-0" aria-label="전체 메뉴"><IconMenu className="size-5" /><span className="hidden @3xl:inline">전체카테고리</span></button>
         <div className="flex-1 min-w-0">
           <ScrollRow tone="dark" className="flex items-center gap-6 pr-2">
-            {menus.map((m) => (
-              <Link key={m.href} href={m.href} className={`py-3 shrink-0 whitespace-nowrap ${m.cls}`}>{m.label}</Link>
+            <Link href="/category/all" className="py-3 shrink-0 whitespace-nowrap font-bold">상품 전체보기</Link>
+            {categories.map((c) => (
+              <Link key={c.id} href={`/category/${c.slug}`} className="py-3 shrink-0 whitespace-nowrap">{c.name}</Link>
             ))}
           </ScrollRow>
         </div>
