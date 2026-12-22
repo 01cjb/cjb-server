@@ -114,7 +114,7 @@ export default async function Home() {
 
       {banners.length > 0 && (
         <div className="max-w-6xl mx-auto pt-4">
-          <div className="[&>div]:min-h-0 [&>div]:!aspect-[16/9] [&>div]:!h-auto [&>div]:!rounded-none @3xl:[&>div]:!rounded-[20px]"><HeroSlider banners={banners} /></div>
+          <div className="[&>div]:min-h-0 [&>div]:!aspect-[24/5] [&>div]:!h-auto [&>div]:!rounded-none @3xl:[&>div]:!rounded-[20px]"><HeroSlider banners={banners} /></div>
         </div>
       )}
 
