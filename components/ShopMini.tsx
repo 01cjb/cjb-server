@@ -96,7 +96,7 @@ export default function ShopMini() {
   return (
     <>
       {open && (
-        <div className="fixed inset-x-3 bottom-24 z-50 flex max-h-[min(72vh,580px)] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl @3xl:inset-x-auto @3xl:right-6 @3xl:w-[390px]" role="dialog" aria-label="쇼핑 도우미 미니">
+        <div className="fixed inset-x-0 bottom-24 z-50 mx-auto flex max-h-[min(72vh,580px)] max-w-[456px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl @3xl:inset-x-auto @3xl:right-6 @3xl:w-[390px]" role="dialog" aria-label="쇼핑 도우미 미니">
           <div className="flex items-center gap-2 bg-brand-700 px-4 py-3 text-white">
             <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white"><img src={MINI_FACE} alt="미니" width={34} height={34} /></span>
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">미니</p><p className="text-[11px] text-white/70">뷰티웰 쇼핑 도우미</p></div>
