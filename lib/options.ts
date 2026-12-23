@@ -25,3 +25,6 @@ export function parseOptions(input: unknown): { value: ProductOptions | null; er
 }
 
 export const withOption = (name: string, optName: string, opt: string | null | undefined) => (opt ? `${name} [${optName}: ${opt}]` : name);
+
+// 받침에 따라 을/를 (예: 사이즈를, 색상을)
+export const eul = (w: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? `${w}을` : `${w}를`; };
