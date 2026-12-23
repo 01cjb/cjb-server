@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useStore } from "./Store";
 import WishButton from "./WishButton";
 import type { Product } from "@/lib/types";
-import { optionName, optionValues } from "@/lib/options";
+import { eul, optionName, optionValues } from "@/lib/options";
 
 export default function BuyBox({ p }: { p: Product }) {
   const { addToCart, grade } = useStore();
@@ -42,11 +42,11 @@ export default function BuyBox({ p }: { p: Product }) {
             <span>{optLabel}</span>
             <select value={opt} onChange={(e) => { setOpt(e.target.value); setOptWarn(false); }}
               className={`flex-1 max-w-[240px] rounded-lg border bg-white px-3 py-1.5 text-sm ${optWarn ? "border-accent" : "border-neutral-300"}`} aria-label={`${optLabel} 선택`}>
-              <option value="">{optLabel}을 선택하세요</option>
+              <option value="">{eul(optLabel)} 선택하세요</option>
               {opts.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </label>
-          {optWarn && <p className="mt-1.5 text-xs text-accent">{optLabel}을 먼저 선택해 주세요.</p>}
+          {optWarn && <p className="mt-1.5 text-xs text-accent">{eul(optLabel)} 먼저 선택해 주세요.</p>}
         </div>
       )}
       <div className="flex items-center justify-between rounded-xl bg-neutral-50 px-4 py-3">
