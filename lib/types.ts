@@ -16,6 +16,7 @@ export type Product = {
   stock: number;
   thumbnail_url?: string | null;
   images?: string[] | null; // 상세페이지 이미지(위에서 아래 순서)
+  options?: { name: string; values: string[] } | null; // 옵션(예: 사이즈). 없으면 null
   badges: string[];
   is_best: boolean;
   is_new: boolean;
