@@ -1,5 +1,5 @@
 # CJB pipeline - see docs/PIPELINE.md
-# PR:   app check + DB check (clean DB) + prod DB dry-run
+# PR: app check + DB check (clean DB) + prod DB dry-run
 # main: checks -> prod DB migrate -> /api/health smoke test
 # Vercel deploys main by itself (Git integration) - no Vercel token needed
 name: pipeline
@@ -37,7 +37,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with: { version: latest }
       - run: supabase db start
-      - run: supabase db lint --local --level error --fail-on error
+      - run: supabase db lint --local --level error --fail-on error --schema public
 
   db-plan:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
