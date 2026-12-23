@@ -3,7 +3,7 @@ import { getProductsByIdsRaw } from "@/lib/data";
 import { quote, type Grade } from "@/lib/pricing";
 import { adminEnabled, createServiceClient, currentUser } from "@/lib/auth";
 import { needsConsent } from "@/lib/consent";
-import { withOption } from "@/lib/options";
+import { eul, withOption } from "@/lib/options";
 
 // POST /api/orders — 주문 생성 (결제 연동 전: status=pending)
 export async function POST(req: Request) {
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const q = quote(products, lines.map((l) => ({ id: Number(l.id), qty: Math.max(1, Number(l.qty) || 1), opt: typeof l.opt === "string" ? l.opt : null })), grade);
   if (q.items.some((i) => i.blocked)) return NextResponse.json({ error: "VIP 전용 상품이 포함되어 있습니다." }, { status: 403 });
   const noOpt = q.items.find((i) => i.needOpt);
-  if (noOpt) return NextResponse.json({ error: `「${noOpt.name}」의 ${noOpt.optName ?? "옵션"}을 장바구니에서 골라 주세요.` }, { status: 400 });
+  if (noOpt) return NextResponse.json({ error: `「${noOpt.name}」의 ${eul(noOpt.optName ?? "옵션")} 장바구니에서 골라 주세요.` }, { status: 400 });
 
   const orderNo = `BW${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
