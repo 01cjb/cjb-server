@@ -31,6 +31,7 @@ export default function ProductForm({ p, categories, brands: brandList }: { p?: 
     sku: p?.sku ?? "", name: p?.name ?? "", category_id: p?.category_id ?? categories[0]?.id ?? "", brand_id: p?.brand_id ?? "",
     model_no: p?.model_no ?? "", consumer_price: p?.consumer_price ?? "", price: p?.price ?? "", salon_price: p?.salon_price ?? "",
     stock: p?.stock ?? 0, summary: p?.summary ?? "", description: p?.description ?? "", thumbnail_url: p?.thumbnail_url ?? "", images: (p?.images ?? []) as string[],
+    opt_name: p?.options?.name ?? "사이즈", opt_values: (p?.options?.values ?? []).join("\n"),
     status: p?.status && p.status !== "cancelled" ? p.status : "draft", is_best: p?.is_best ?? false, is_new: p?.is_new ?? false, is_timesale: p?.is_timesale ?? false, vip_only: p?.vip_only ?? false,
   });
   const set = (k: string, v: unknown) => setF({ ...f, [k]: v });
@@ -65,7 +66,11 @@ export default function ProductForm({ p, categories, brands: brandList }: { p?: 
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = await call(p ? `/api/admin/products/${p.id}` : "/api/admin/products", p ? "PATCH" : "POST", { ...f, brand_id: f.brand_id || null });
+    const { opt_name, opt_values, ...rest } = f;
+    // 옵션: 값을 넣었거나 원래 옵션이 있던 상품만 보냄 (빈 값으로 저장하면 옵션 없음)
+    const hasOpt = opt_values.trim() !== "" || !!p?.options;
+    const body = { ...rest, brand_id: f.brand_id || null, ...(hasOpt ? { options: { name: opt_name, values: opt_values } } : {}) };
+    const r = await call(p ? `/api/admin/products/${p.id}` : "/api/admin/products", p ? "PATCH" : "POST", body);
     if (r.ok && !p && !r.data.mock) router.push(`/admin/products/${r.data.id}`);
   };
 
@@ -81,6 +86,13 @@ export default function ProductForm({ p, categories, brands: brandList }: { p?: 
       <L l="판매가 (일반회원) *"><input className={inp} type="number" required value={f.price} onChange={(e) => set("price", e.target.value)} /></L>
       <L l="VIP가"><input className={inp} type="number" value={f.salon_price} onChange={(e) => set("salon_price", e.target.value)} /></L>
       <L l="재고"><input className={inp} type="number" value={f.stock} onChange={(e) => set("stock", e.target.value)} /></L>
+      <L l="옵션 (선택 · 예: 사이즈) — 비워 두면 옵션 없는 상품" wide>
+        <div className="grid gap-2 md:grid-cols-[160px_1fr]">
+          <input className={inp} value={f.opt_name} onChange={(e) => set("opt_name", e.target.value)} placeholder="옵션 이름 (예: 사이즈)" aria-label="옵션 이름" />
+          <textarea className={inp} rows={3} value={f.opt_values} onChange={(e) => set("opt_values", e.target.value)} placeholder={"옵션 값을 한 줄에 하나씩 (예:\n6.5인치\n7인치)"} aria-label="옵션 값" />
+        </div>
+        <p className="mt-1 text-[11px] text-neutral-400">옵션별 가격은 같습니다. 고객은 상품 페이지에서 하나를 골라야 장바구니에 담을 수 있고, 주문내역에는 「상품명 [사이즈: 7인치]」로 남습니다.</p>
+      </L>
       <L l="요약설명" wide><input className={inp} value={f.summary} onChange={(e) => set("summary", e.target.value)} /></L>
       <L l="대표 이미지 (썸네일)" wide>
         <div className="flex items-center gap-3">
