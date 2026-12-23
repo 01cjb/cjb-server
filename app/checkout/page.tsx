@@ -131,11 +131,19 @@ export default function Checkout() {
       </div>
       <aside className="rounded-2xl bg-neutral-50 p-5 h-fit space-y-2 text-sm">
         <p className="font-semibold mb-2">주문상품 {q?.items.length ?? 0}건</p>
+        {q?.items.some((i) => i.optName) && (
+          <ul className="space-y-1 pb-2 text-xs text-neutral-600">
+            {q.items.filter((i) => i.optName).map((i) => (
+              <li key={`${i.id}|${i.rawOpt ?? ""}`} className={i.needOpt ? "text-accent" : ""}>{i.name} · {i.optName}: {i.opt ?? "선택 안 함"} × {i.qty}</li>
+            ))}
+          </ul>
+        )}
+        {q?.items.some((i) => i.needOpt) && <p className="text-xs text-accent">장바구니에서 옵션을 골라야 주문할 수 있어요.</p>}
         <div className="flex justify-between"><span>상품금액</span><span>{q ? won(q.subtotal) : "-"}</span></div>
         <div className="flex justify-between"><span>배송비</span><span>{q ? won(q.shipping) : "-"}</span></div>
         <div className="flex justify-between text-lg font-bold pt-3 border-t border-neutral-200"><span>총 결제금액</span><span className="text-brand-700">{q ? won(q.total) : "-"}</span></div>
         {result?.error && <p className="text-accent text-xs">{result.error}</p>}
-        <button disabled={busy || !cart.length || (hasToss && !widgetReady)} className="w-full rounded-xl bg-brand-600 text-white font-semibold py-3 mt-3 disabled:opacity-40">
+        <button disabled={busy || !cart.length || !!q?.items.some((i) => i.needOpt) || (hasToss && !widgetReady)} className="w-full rounded-xl bg-brand-600 text-white font-semibold py-3 mt-3 disabled:opacity-40">
           {busy ? "처리 중…" : hasToss ? `${q ? won(q.total) : ""} 결제하기` : "주문하기"}
         </button>
         {hasToss && !widgetReady && <p className="text-xs text-neutral-400 text-center">결제 모듈 불러오는 중…</p>}
