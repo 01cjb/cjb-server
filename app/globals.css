@@ -21,7 +21,7 @@
 
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-cream text-neutral-900 antialiased; }
-/* 로그인 화면과 같은 배경 (연보라 + 은은한 보라·골드 빛) */
+/* 로그인 화면과 같은 배경 (연보라 + 형은은한 보라·골드 빛) */
 .bw-lav { background: radial-gradient(420px 260px at 85% 120px, rgba(138,75,192,.18), transparent 70%), radial-gradient(360px 240px at -60px 420px, rgba(244,201,93,.16), transparent 70%), #f1edf7; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
@@ -61,15 +61,38 @@ html[data-intro="done"] .bw-intro { display: none; }
 .snowfall-pile svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 -2px 3px rgba(20,8,36,.35)); }
 @media (prefers-reduced-motion: reduce) { .snowfall-flakes i { animation: none; display: none; } }
 
-/* ---------- 홈 배너 산타 썰매 지나가는 효과 (2026-12) ---------- */
-.santa-fly { position: absolute; top: 10%; left: -18%; z-index: 2; pointer-events: none; width: 130px; animation: bw-santa-fly 16s linear infinite; }
-.santa-fly svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgba(20,8,36,.35)); }
+/* ---------- 홈 배너 산타 썰매 지나가는 효과 (2026-12, 최종) ---------- */
+.santa-fly { position: absolute; left: -18%; bottom: -12%; z-index: 2; pointer-events: none; width: 105px; animation: bw-santa-fly 16s linear infinite; }
+.santa-fly__img { display: block; width: 100%; height: auto; transform: scaleX(-1); filter: drop-shadow(0 2px 4px rgba(20,8,36,.35)); animation: bw-santa-bob 2.4s ease-in-out infinite; }
 @keyframes bw-santa-fly {
-  0%   { left: -18%; transform: translateY(0); opacity: 0; }
-  4%   { opacity: 1; }
-  20%  { transform: translateY(-10px); }
-  38%  { left: 108%; transform: translateY(0); opacity: 1; }
-  41%  { opacity: 0; }
-  100% { opacity: 0; left: 108%; }
+  0%   { left: -18%; bottom: -12%; opacity: 0; }
+  6%   { opacity: 1; }
+  94%  { opacity: 1; }
+  100% { left: 112%; bottom: 108%; opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .santa-fly { animation: none; display: none; } }
+@keyframes bw-santa-bob {
+  0%, 100% { transform: scaleX(-1) translateY(0); }
+  50%      { transform: scaleX(-1) translateY(-8px); }
+}
+.santa-sparkle {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c4 0%, #ffdd2d 45%, rgba(255,221,45,0) 72%);
+  animation: bw-santa-fly 16s linear infinite;
+}
+.santa-sparkle--1 { width: 9px;  height: 9px;  animation-name: bw-santa-fly, bw-sparkle-twinkle-1; animation-duration: 16s, 1.1s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-delay: .35s, .05s; }
+.santa-sparkle--2 { width: 7px;  height: 7px;  animation-name: bw-santa-fly, bw-sparkle-twinkle-2; animation-duration: 16s, 1.1s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-delay: .65s, .35s; }
+.santa-sparkle--3 { width: 10px; height: 10px; animation-name: bw-santa-fly, bw-sparkle-twinkle-3; animation-duration: 16s, 1.1s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-delay: .95s, .15s; }
+.santa-sparkle--4 { width: 6px;  height: 6px;  animation-name: bw-santa-fly, bw-sparkle-twinkle-4; animation-duration: 16s, 1.1s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-delay: 1.25s, .55s; }
+.santa-sparkle--5 { width: 8px;  height: 8px;  animation-name: bw-santa-fly, bw-sparkle-twinkle-5; animation-duration: 16s, 1.1s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-delay: 1.55s, .25s; }
+@keyframes bw-sparkle-twinkle-1 { 0% { opacity:0; transform:translate(-10px,6px) scale(.3);} 35% { opacity:1; transform:translate(-10px,6px) scale(1);} 100% { opacity:0; transform:translate(-10px,6px) scale(.2);} }
+@keyframes bw-sparkle-twinkle-2 { 0% { opacity:0; transform:translate(-6px,14px) scale(.3);} 35% { opacity:1; transform:translate(-6px,14px) scale(1);} 100% { opacity:0; transform:translate(-6px,14px) scale(.2);} }
+@keyframes bw-sparkle-twinkle-3 { 0% { opacity:0; transform:translate(-16px,2px) scale(.3);} 35% { opacity:1; transform:translate(-16px,2px) scale(1);} 100% { opacity:0; transform:translate(-16px,2px) scale(.2);} }
+@keyframes bw-sparkle-twinkle-4 { 0% { opacity:0; transform:translate(-4px,18px) scale(.3);} 35% { opacity:1; transform:translate(-4px,18px) scale(1);} 100% { opacity:0; transform:translate(-4px,18px) scale(.2);} }
+@keyframes bw-sparkle-twinkle-5 { 0% { opacity:0; transform:translate(-12px,10px) scale(.3);} 35% { opacity:1; transform:translate(-12px,10px) scale(1);} 100% { opacity:0; transform:translate(-12px,10px) scale(.2);} }
+@media (prefers-reduced-motion: reduce) {
+  .santa-fly, .santa-fly__img, .santa-sparkle { animation: none; }
+  .santa-fly, .santa-sparkle { display: none; }
+}
