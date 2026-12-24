@@ -6,6 +6,7 @@ import ProductGrid from "@/components/ProductGrid";
 import ProductCard from "@/components/ProductCard";
 import AddToCartButton from "@/components/home/AddToCartButton";
 import ShopInstall from "@/components/ShopInstall";
+import Snowfall from "@/components/Snowfall";
 import { IconFlame, IconGift, IconHeadset, IconRepeat, IconStar, IconTag, IconTicket, IconTruck } from "@/components/Icons";
 import { getBanners, getBrands, getCategories, getProducts, getProductsByIds } from "@/lib/data";
 import { getMe, myOrder, myOrders } from "@/lib/me";
@@ -78,8 +79,9 @@ export default async function Home() {
   return (
     <>
       {/* 상단 인사 + 주문 현황 */}
-      <section className="bg-plum text-white rounded-b-[26px] @3xl:rounded-b-[36px]">
-        <div className="max-w-6xl mx-auto px-[18px] pt-3 pb-6 @3xl:pb-10 @3xl:pt-6">
+      <section className="bg-plum text-white rounded-b-[26px] @3xl:rounded-b-[36px] relative overflow-hidden">
+        <Snowfall />
+        <div className="max-w-6xl mx-auto px-[18px] pt-3 pb-6 @3xl:pb-10 @3xl:pt-6 relative z-10">
           {user && active ? (
             <div className="@3xl:grid @3xl:grid-cols-[1fr_1.1fr] @3xl:gap-10 @3xl:items-end">
               <div>
