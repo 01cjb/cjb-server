@@ -60,3 +60,16 @@ html[data-intro="done"] .bw-intro { display: none; }
 .snowfall-pile { position: absolute; left: -2%; right: -2%; bottom: -2px; z-index: 1; height: 34px; pointer-events: none; }
 .snowfall-pile svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 -2px 3px rgba(20,8,36,.35)); }
 @media (prefers-reduced-motion: reduce) { .snowfall-flakes i { animation: none; display: none; } }
+
+/* ---------- 홈 배너 산타 썰매 지나가는 효과 (2026-12) ---------- */
+.santa-fly { position: absolute; top: 10%; left: -18%; z-index: 2; pointer-events: none; width: 130px; animation: bw-santa-fly 16s linear infinite; }
+.santa-fly svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgba(20,8,36,.35)); }
+@keyframes bw-santa-fly {
+  0%   { left: -18%; transform: translateY(0); opacity: 0; }
+  4%   { opacity: 1; }
+  20%  { transform: translateY(-10px); }
+  38%  { left: 108%; transform: translateY(0); opacity: 1; }
+  41%  { opacity: 0; }
+  100% { opacity: 0; left: 108%; }
+}
+@media (prefers-reduced-motion: reduce) { .santa-fly { animation: none; display: none; } }
