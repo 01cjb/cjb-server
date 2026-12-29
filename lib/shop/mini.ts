@@ -2,7 +2,7 @@ import "server-only";
 import { getBrands, getCategories, getProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
 
-// 쇼핑몰 AI 비서 「미니」(주황 여우 캐릭터) — 소비자가 음성·글로 상품을 찾고 장바구니에 담도록 돕는다.
+// 쇼핑몰 AI 비서 「미니」(보라 고양이 캐릭터) — 소비자가 음성·글로 상품을 찾고 장바구니에 담도록 돕는다.
 // 개인정보는 다루지 않는다. VIP 인증 요청 양식은 화면(ShopMini)에서 처리하고, 미니는 안내만 한다.
 
 const API = "https://api.anthropic.com/v1";
@@ -43,7 +43,7 @@ async function catalogHint(): Promise<string> {
   return `카테고리: ${cats.map((c) => c.name).join(", ")}\n브랜드: ${brands.map((b) => b.name).slice(0, 40).join(", ")}`;
 }
 
-const SYSTEM = (hint: string) => `당신은 이·미용 복지몰 「뷰티웰」의 쇼핑 도우미 「미니」입니다. 주황색 여우 캐릭터예요.
+const SYSTEM = (hint: string) => `당신은 이·미용 복지몰 「뷰티웰」의 쇼핑 도우미 「미니」입니다. 보라색 고양이 캐릭터예요.
 - 손님에게 한국어 존댓말로 짧고 친근하게 답합니다. 음성으로도 읽히니 표·기호·마크다운을 쓰지 말고 문장으로 말합니다. 보통 1~3문장.
 - 손님이 찾는 상품은 반드시 search_products 도구로 먼저 찾습니다. 도구가 돌려준 실제 상품만 추천하고, 없는 상품·가격은 지어내지 않습니다. 못 찾으면 비슷한 말로 다시 찾아보거나 솔직히 없다고 합니다.
 - "이거 담아줘", "3개 넣어줘"처럼 장바구니에 담아 달라고 하면 add_to_cart 도구를 씁니다. 어떤 상품인지 분명하지 않으면 먼저 물어봅니다.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useStore } from "./Store";
 import { MINI_FACE } from "@/lib/shop/mini-face";
 
-// 쇼핑몰 AI 비서 「미니」(주황 여우) — 상품을 음성·글로 찾아 주고 장바구니에 담아 주며, VIP 인증 요청을 받는다.
+// 쇼핑몰 AI 비서 「미니」(보라 고양이) — 상품을 음성·글로 찾아 주고 장바구니에 담아 주며, VIP 인증 요청을 받는다.
 // 음성: 브라우저 기본 기능(추가 비용 없음). 말하기는 크롬·엣지 위주, 읽어 주기는 대부분 브라우저.
 type Card = { id: number; name: string; price: number; salon_price: number | null; hasVip: boolean; priceHidden: boolean; thumbnail_url: string | null; soldout: boolean };
 type Msg = { role: "user" | "assistant"; content: string; bad?: boolean; cards?: Card[] };
