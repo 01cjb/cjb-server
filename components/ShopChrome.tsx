@@ -26,8 +26,8 @@ export function PhoneShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-[#e9e2f1]">
       <Intro />
-      {/* PC(>=md)에서는 폰 레이아웃 그대로 1.4배 확대해 보여줌 */}
-      <div className="@container relative mx-auto min-h-dvh max-w-[480px] bw-lav shadow-[0_0_48px_rgba(59,29,90,.14)] md:[zoom:1.4]">{children}</div>
+      {/* PC에서도 폰 레이아웃 그대로(폭 480px, 확대 없음) — 웰리케어 앱과 같은 크기 */}
+      <div className="@container relative mx-auto min-h-dvh max-w-[480px] bw-lav shadow-[0_0_48px_rgba(59,29,90,.14)]">{children}</div>
     </div>
   );
 }
