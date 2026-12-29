@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { dashboard, listAdminProducts, listCustomers } from "@/lib/admin/repo";
+import { dashboard, listCustomers } from "@/lib/admin/repo";
 import Pill from "@/components/admin/Pill";
 import { H1, Table } from "@/components/admin/Table";
-import { Low, When } from "@/components/work/views";
+import { When } from "@/components/work/views";
 import { canSee, getWorkMe } from "@/lib/work/auth";
 import { MENUS, TEAMS } from "@/lib/work/menus";
 import { CHANNELS, STATUS_LABEL, channelColor, unifiedOrders } from "@/lib/channels/orders";
 import { syncIfStale } from "@/lib/channels/cafe24";
+import { listPm } from "@/lib/work/pm";
 import { dt, won } from "@/lib/fmt";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ export default async function WorkHome({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const me = (await getWorkMe())!;
   if (canSee(me, "orders")) await syncIfStale(5);
-  const [d, products, customers, uo] = await Promise.all([dashboard(), listAdminProducts(), listCustomers(), unifiedOrders()]);
+  const [d, pm, customers, uo] = await Promise.all([dashboard(), listPm({ days: 30 }), listCustomers(), unifiedOrders()]);
+  const pmOpenN = pm.filter((p) => p.status === "open" || p.status === "doing").length;
   const kstDay = (iso: string) => (iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }) : "");
   const today = kstDay(new Date().toISOString());
   const todayN = uo.filter((o) => kstDay(o.orderedAt) === today).length;
@@ -48,7 +50,7 @@ export default async function WorkHome({ searchParams }: { searchParams: Promise
     ["입금 대기", pendingN, "/work/m/orders?s=pending", "orders", pendingN > 0],
     ["출고 필요", toShipN, "/work/m/orders?s=paid", "orders", toShipN > 0],
     ["배송중", shippedN, "/work/m/orders?s=shipped", "orders", false],
-    ["재고 부족", products.filter((p) => p.status !== "cancelled" && p.stock <= Low).length, "/work/m/inventory", "inventory", true],
+    ["지시함", pmOpenN, "/work/m/tech-ai", "tech-ai", pmOpenN > 0],
     ["오늘 매출", won(salesToday), "/work/m/revenue", "revenue", false],
     [`${Number(today.slice(5, 7))}월 누적 매출`, won(salesMonth), "/work/m/revenue", "revenue", false],
     ["계산서 처리", d.invoicePending, "/work/m/tax?s=pending", "tax", d.invoicePending > 0],

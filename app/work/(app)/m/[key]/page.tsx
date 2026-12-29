@@ -3,6 +3,7 @@ import { H1 } from "@/components/admin/Table";
 import { Soon, VIEWS } from "@/components/work/views";
 import { canSee, getWorkMe } from "@/lib/work/auth";
 import { MENU_BY_KEY, teamLabel } from "@/lib/work/menus";
+import PmSection from "@/components/work/PmSection";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function MenuPage({ params, searchParams }: { params: Promi
       <p className="mb-1 text-xs text-neutral-500">{teamLabel(menu.team)}</p>
       <H1 right={menu.source ? <span className="text-xs text-neutral-400">{menu.source}</span> : null}>{menu.label}</H1>
       {await View({ menu, q, me })}
+      {key === "tech-ai" && <PmSection />}
     </>
   );
 }
