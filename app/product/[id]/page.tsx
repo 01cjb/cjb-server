@@ -5,6 +5,7 @@ import Price from "@/components/Price";
 import BuyBox from "@/components/BuyBox";
 import Section from "@/components/Section";
 import ProductGrid from "@/components/ProductGrid";
+import GuideBlocks from "@/components/GuideBlocks";
 import { SHIPPING_FEE_TEXT, SHIPPING_TEXT } from "@/lib/pricing";
 import { getBrands, getCategories, getProduct, getProducts } from "@/lib/data";
 
@@ -44,7 +45,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <span className="px-5 py-3 border-b-2 border-neutral-900">상세정보</span>
           <span className="px-5 py-3 text-neutral-400">상품후기</span>
           <span className="px-5 py-3 text-neutral-400">상품문의</span>
-          <span className="px-5 py-3 text-neutral-400">배송/교환</span>
+          <a href="#ship-guide" className="px-5 py-3 text-neutral-600 hover:text-neutral-900">배송/교환</a>
         </div>
         {p.images && p.images.length > 0 ? (
           <div className="mx-auto max-w-[860px] pt-6">
@@ -60,6 +61,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </div>
         )}
       </div>
+
+      <section id="ship-guide" className="mt-12 scroll-mt-20 rounded-xl border border-neutral-200 bg-white p-5">
+        <h2 className="text-base font-bold">배송/교환 안내</h2>
+        <GuideBlocks />
+        <p className="mt-4 text-xs text-neutral-500">자세한 내용은 <Link href="/guide" className="underline">이용안내</Link>와 <Link href="/terms" className="underline">이용약관</Link>에서 확인하실 수 있습니다.</p>
+      </section>
 
       {related.length > 0 && (
         <Section title="함께 보면 좋은 상품">
